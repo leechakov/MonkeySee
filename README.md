@@ -30,7 +30,7 @@ English-original only by default (`LANGUAGE_RULE=en`), applied when reading, so 
 
 ## Moving from NetFlarrrx (Nov 21, 2026)
 
-The app was called NetFlarrrx. The image is now `ghcr.io/leechakov-flex/monkeysee`, and the old one stops getting updates. Nothing is lost: on its first start MonkeySee renames `netflarrrx.sqlite` to `monkeysee.sqlite`, old `netflarrrx-*.sqlite` backups age out as usual, and phones keep their saved passcode. On MonkeyServer, once, one command at a time:
+The app was called NetFlarrrx. The image is now `ghcr.io/leechakov/monkeysee`, and the old one stops getting updates. Nothing is lost: on its first start MonkeySee renames `netflarrrx.sqlite` to `monkeysee.sqlite`, old `netflarrrx-*.sqlite` backups age out as usual, and phones keep their saved passcode. On MonkeyServer, once, one command at a time:
 
 ```bash
 cd ~/server/compose
@@ -38,7 +38,7 @@ docker compose stop netflarrrx && docker compose rm -f netflarrrx
 mv ~/server/config/netflarrrx ~/server/config/monkeysee
 mv netflarrrx.env monkeysee.env
 nano docker-compose.yml   # in the netflarrrx block: rename the service and container_name to monkeysee,
-                          # image to ghcr.io/leechakov-flex/monkeysee:latest, env_file to ./monkeysee.env,
+                          # image to ghcr.io/leechakov/monkeysee:latest, env_file to ./monkeysee.env,
                           # and the volume to /home/lee-chakov/server/config/monkeysee:/data
 docker compose pull monkeysee
 docker compose up -d monkeysee
@@ -51,12 +51,12 @@ Then update anything that points at the old name: the Uptime Kuma monitor (`http
 
 ### 1. Let MonkeyServer pull the image (once)
 
-CI publishes `ghcr.io/leechakov-flex/monkeysee` on every push to `main`. The package is private, so log in with a GitHub token that has only `read:packages`:
+CI publishes `ghcr.io/leechakov/monkeysee` on every push to `main`. The package is private, so log in with a GitHub token that has only `read:packages`:
 
 1. GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token. Tick **read:packages** only.
 2. On MonkeyServer:
    ```bash
-   docker login ghcr.io -u leechakov-flex      # paste the token as the password
+   docker login ghcr.io -u leechakov      # paste the token as the password
    ```
 
 ### 2. Keys
@@ -79,7 +79,7 @@ You can reuse the keys from the spike's `~/MonkeySee/.env`.
   # Access: http://monkeyserver.local:8484
   # ============================================================
   monkeysee:
-    image: ghcr.io/leechakov-flex/monkeysee:latest
+    image: ghcr.io/leechakov/monkeysee:latest
     container_name: monkeysee
     user: "1000:1000"
     networks:

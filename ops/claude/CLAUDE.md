@@ -11,8 +11,8 @@ what you're about to run and why.
 - App config and data: `~/server/config/<app>/`. Media: `/mnt/external/media/` (exFAT, mounts need `:shared`).
 - Services include Plex, Jellyfin, Seerr (`seerr:5055`), Sonarr (`sonarr:8989`), Radarr
   (`radarr:7878`), Prowlarr, qBittorrent behind a VPN, Pi-hole, Uptime Kuma, Homepage, and MonkeySee.
-- MonkeySee source: `~/MonkeySee` (GitHub `leechakov-flex/MonkeySee`). CI publishes
-  `ghcr.io/leechakov-flex/monkeysee:latest` on every push to `main`; the server just pulls it.
+- MonkeySee source: `~/MonkeySee` (GitHub `leechakov/MonkeySee`). CI publishes
+  `ghcr.io/leechakov/monkeysee:latest` on every push to `main`; the server just pulls it.
 
 ## MonkeySee
 
