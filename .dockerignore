@@ -3,7 +3,6 @@ dist
 .git
 .env
 *.env
-spike-output
 test
 scripts
 data

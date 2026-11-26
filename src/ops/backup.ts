@@ -15,8 +15,8 @@ export interface BackupState {
   error?: string;
 }
 
-// monkeysee-YYYY-MM-DD.sqlite; netflarrrx-… files are from before the rename and age out normally.
-const NAME = /^(?:monkeysee|netflarrrx)-(\d{4}-\d{2}-\d{2})\.sqlite$/;
+// monkeysee-YYYY-MM-DD.sqlite
+const NAME = /^monkeysee-(\d{4}-\d{2}-\d{2})\.sqlite$/;
 const byDate = (a: string, b: string) => a.replace(NAME, '$1').localeCompare(b.replace(NAME, '$1'));
 
 export function backupDir(cfg: Config): string | null {

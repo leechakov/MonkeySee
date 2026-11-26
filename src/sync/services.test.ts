@@ -28,9 +28,9 @@ const dated = (a: App, provider: number) => all<{ title_id: number; added_at: st
   'SELECT title_id, added_at FROM availability WHERE provider_id = ? AND added_at IS NOT NULL', [provider]);
 
 describe('Netflix in slices', () => {
-  it('continues from M1 full syncs: movies daily, series weekly, no new baseline', async () => {
+  it('continues from full-catalog syncs: movies daily, series weekly, no new baseline', async () => {
     const { a, wm } = make('netflix');
-    await runCatalogSync({ db: a.db, cfg: a.cfg, watchmode: a.watchmode }, 'cli');       // the M1 history
+    await runCatalogSync({ db: a.db, cfg: a.cfg, watchmode: a.watchmode }, 'cli');       // full-catalog history
     const fresh: WatchmodeTitle[] = [
       { id: 99_000_001, title: 'Brand New Movie', year: 2026, type: 'movie', tmdb_id: 900001, tmdb_type: 'movie', imdb_id: null },
       { id: 99_000_002, title: 'Brand New Show', year: 2026, type: 'tv_series', tmdb_id: 900002, tmdb_type: 'tv', imdb_id: null },

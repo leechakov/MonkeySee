@@ -1,11 +1,11 @@
-// Fake upstream APIs for tests. Built on the M0 fixtures recorded from the
+// Fake upstream APIs for tests. Built on API responses recorded from the
 // real services on MonkeyServer (scrubbed), so shapes match production.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FetchFn } from '../clients/http.js';
 import type { WatchmodeTitle } from '../clients/watchmode.js';
 
-export const FIXTURES = join(import.meta.dirname, '..', '..', 'test', 'fixtures', 'm0');
+export const FIXTURES = join(import.meta.dirname, '..', '..', 'test', 'fixtures', 'recorded');
 
 export function fixture<T = unknown>(rel: string): T {
   return JSON.parse(readFileSync(join(FIXTURES, rel), 'utf8')) as T;
@@ -106,7 +106,7 @@ export class FakeTmdb {
     if (this.missing.has(key)) return json(404, { status_code: 34, status_message: 'not found' });
     if (this.failOnce.has(key)) { this.failOnce.delete(key); return json(500, {}); }
     const base = m[1] === 'movie' ? this.movie : this.tv;
-    // The M0 recording didn't request videos or ratings, so add realistic ones.
+    // The recording didn't request videos or ratings, so add realistic ones.
     const extras = m[1] === 'movie'
       ? {
           videos: { results: [

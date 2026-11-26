@@ -269,7 +269,7 @@ export async function startupTasks(app: App) {
   } else if (get<{ n: number }>(app.db, `SELECT count(*) n FROM titles WHERE tmdb_status = 'pending'`)!.n > 0) {
     await app.enrich();
   }
-  // M5 jobs on first start after an update, instead of waiting for their schedule.
+  // Backup, cross-check, library and downloads on first start after an update, instead of waiting for their schedule.
   const b = lastBackup(app.db);
   if (backupDir(app.cfg) && (!b?.lastOkAt || Date.now() - Date.parse(b.lastOkAt) > 24 * 3600_000)) await app.backup();
   if (!lastCrossCheck(app.db)) await app.crosscheck();

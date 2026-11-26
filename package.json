@@ -2,7 +2,7 @@
   "name": "monkeysee",
   "version": "0.1.0",
   "private": true,
-  "description": "Browse what's new on Netflix US and request titles through Seerr.",
+  "description": "Discover what's new on your streaming services and request it to your home server through Seerr.",
   "type": "module",
   "engines": {
     "node": ">=22.13"
@@ -13,10 +13,7 @@
     "start": "node --disable-warning=ExperimentalWarning dist/main.js",
     "dev": "tsx --disable-warning=ExperimentalWarning src/main.ts",
     "cli": "tsx --disable-warning=ExperimentalWarning src/cli.ts",
-    "test": "vitest run && npm run -s test:spike",
-    "test:unit": "vitest run",
-    "spike": "node scripts/spike.mjs",
-    "test:spike": "node --test test/spike.test.mjs",
+    "test": "vitest run",
     "build:server": "tsc",
     "build:web": "vite build",
     "dev:web": "vite"

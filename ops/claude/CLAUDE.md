@@ -16,32 +16,42 @@ what you're about to run and why.
 
 ## MonkeySee
 
-Discover what's new on Netflix US and request it through Seerr. One container, SQLite in
-`~/server/config/monkeysee/` (`/data` inside). Web UI: http://monkeyserver.local:8484.
+Streaming catalog plus requests for this server: what's new on Netflix, Prime Video, HBO Max,
+Hulu, Disney+, Paramount+ and Peacock, requested through Seerr; download status from
+qBittorrent, Radarr and Sonarr; the library from Jellyfin. One container, SQLite in
+`~/server/config/monkeysee/` (`/data` inside), settings in `~/server/compose/monkeysee.env`.
+Web UI: http://monkeyserver.local:8484. Health: http://monkeysee:8484/healthz (503 when a sync
+is held, failing or over 36 hours old).
 
 ```bash
 cd ~/server/compose && docker compose pull monkeysee && docker compose up -d monkeysee   # update
 docker logs --tail 100 monkeysee
-docker exec monkeysee node dist/cli.js status       # health, counts, last 10 syncs
-docker exec monkeysee node dist/cli.js recs         # refresh library + top recommendations
-docker exec monkeysee node dist/cli.js library      # library titles: stand-up/movie/series + Netflix matches
-docker exec monkeysee node dist/cli.js themes [slug]  # Discover rows: size, keywords, samples
+docker exec monkeysee node dist/cli.js status        # health, counts, last 10 syncs
+docker exec monkeysee node dist/cli.js services      # titles per service, Watchmode credits a month
+docker exec monkeysee node dist/cli.js downloads     # qBittorrent, Radarr/Sonarr queues, request statuses
+docker exec monkeysee node dist/cli.js seerr-mirror  # refresh request status from Seerr now
+docker exec monkeysee node dist/cli.js recs          # refresh library + top recommendations
+docker exec monkeysee node dist/cli.js library       # library titles and their catalog matches
+docker exec monkeysee node dist/cli.js themes [slug] # Discover rows: size, keywords, samples
 docker exec monkeysee node dist/cli.js keywords <text>
-docker exec monkeysee node dist/cli.js crosscheck   # compare with TMDB's Netflix list
+docker exec monkeysee node dist/cli.js crosscheck    # compare with TMDB's Netflix list
+docker exec monkeysee node dist/cli.js confirm <id>  # apply a held sync (only after Lee agrees)
 docker exec monkeysee node dist/cli.js backup | alerts | alert-test
 ```
 
-Schedules (America/New_York): sync 6:23 a.m. (costs ~29 of 2,500 monthly Watchmode credits, so
-don't run `sync` casually), Seerr mirror every 10 min, backup 3:41 a.m., TMDB cross-check Sundays
+Schedules (America/New_York): catalog sync 6:23 a.m. (costs Watchmode credits, so don't run
+`sync` casually), Seerr mirror every 10 min, downloads every 5 min, Jellyfin every 15 min,
+backup 3:41 a.m., Not found retry 4:13 a.m., MDBList lists 5:37 a.m., TMDB cross-check Sundays
 5:17 a.m., alert check hourly. Alerts go to ntfy.
 
-Open checks:
-- M1: the second-day sync (after 6:23 a.m. on Nov 21, 2026) should be `complete` with a plausible diff.
-- M5: 14 days with no alerts; spot-check cross-check misses on JustWatch.
-- Recommendations: are the "Because you have" rows mixed (one stand-up special at most)?
+When something downloads inconsistently, check in this order: the request status in MonkeySee
+(Downloads page or `cli downloads`), Sonarr/Radarr history for the grab and import, then
+qBittorrent's seeding limits (a "Remove torrent and its files" limit can delete a download
+before Sonarr imports it; "Stop torrent" is the safe setting).
 
 When a change to MonkeySee's code is needed, describe it and let Lee take it to the chat where
-it's being built; don't edit `~/MonkeySee` here unless asked.
+it's being built; don't edit `~/MonkeySee` here unless asked. The repo's own `CLAUDE.md` explains
+the code.
 
 ## Rules
 

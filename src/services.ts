@@ -1,8 +1,8 @@
 // The streaming services MonkeySee tracks, and how each one is listed.
 //
 // `id` is what availability.provider_id stores. Netflix keeps 203 (Watchmode's
-// id, used since M1). The others are MonkeySee's own stable ids; the Watchmode
-// source id for a service is looked up by name at run time (see sync/sources.ts),
+// id). The others are MonkeySee's own stable ids; the Watchmode
+// source id for a service is looked up by name at run time (see sync/services.ts),
 // so a guess here can never point a sync at the wrong catalog.
 //
 // Listing:

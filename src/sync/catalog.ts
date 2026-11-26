@@ -63,7 +63,7 @@ export interface SliceTarget {
 export const sliceTypes = (slice: Slice): readonly string[] | undefined =>
   slice === 'movies' ? MOVIE_TYPES : slice === 'series' ? SERIES_TYPES : undefined;
 
-/** Netflix's whole catalog from Watchmode, as M1 did. Kept for the CLI and tests. */
+/** Netflix's whole catalog from Watchmode. Kept for the CLI and tests. */
 export function runCatalogSync(deps: SyncDeps, trigger: Trigger): Promise<SyncRunRow> {
   return runSliceSync(deps, trigger, { providerId: deps.cfg.NETFLIX_SOURCE_ID, slice: 'all', source: 'watchmode', watchmodeSourceId: deps.cfg.NETFLIX_SOURCE_ID });
 }
@@ -177,7 +177,7 @@ export async function runSliceSync(deps: SyncDeps, trigger: Trigger, target: Sli
   // 4. Hold suspicious swings for a human. A slice's first run compares with
   // what the service had in that slice before (e.g. Netflix's movies from full syncs).
   const prevApplied = lastRun(db, provider, region, slice, `applied = 1`);
-  // Full-catalog runs (M1) count as history for every slice.
+  // Full-catalog runs count as history for every slice.
   const anyApplied = prevApplied ?? lastRun(db, provider, region, 'all', `applied = 1`);
   const previousCount = prevApplied?.titles_seen ?? (anyApplied ? activeCount(db, provider, region, slice) : null);
   if (seenIds.length === 0) {
