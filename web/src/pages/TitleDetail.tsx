@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useMeta, useTitle, type TitleDetail as Detail } from '../lib/api';
 import { languageName, longDate, runtime, SERVICE_NAMES, shortDate, tmdbImage } from '../lib/format';
 import { Badge, Button, Empty, Spinner } from '../components/ui';
@@ -7,6 +7,7 @@ import { TrailerModal } from '../components/TrailerModal';
 import { RequestButton } from '../components/RequestButton';
 import { TitleCard } from '../components/TitleCard';
 import { Carousel } from '../components/Slider';
+import { PersonCard } from '../components/PersonCard';
 import { Icons } from '../components/icons';
 import { useMediaQuery } from '../components/Layout';
 
@@ -158,26 +159,9 @@ function CastRow({ people }: { people: Detail['cast'] }) {
   return (
     <div>
       <Carousel label="Cast and crew" title={<h2 className="slider-title">Cast &amp; Crew</h2>} snap={false}>
-        {people.map((p, i) => <Person key={`${p.name}-${i}`} p={p} />)}
+        {people.map((p, i) => <PersonCard key={`${p.name}-${i}`} p={p} />)}
       </Carousel>
     </div>
-  );
-}
-
-function Person({ p }: { p: Detail['cast'][number] }) {
-  const [broken, setBroken] = useState(false);
-  const photo = broken ? null : tmdbImage.profile(p.profilePath);
-  const initials = p.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-  const to = p.id ? `/person?id=${p.id}` : `/person?name=${encodeURIComponent(p.name)}`;
-  return (
-    <Link to={to} className="group w-[5.75rem] flex-shrink-0 text-center outline-none">
-      <div className="mx-auto flex h-[5.5rem] w-[5.5rem] items-center justify-center overflow-hidden rounded-full bg-raised ring-1 ring-line group-hover:ring-line-strong group-focus-visible:ring-2 group-focus-visible:ring-indigo-400">
-        {photo ? <img src={photo} alt="" loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-cover transition motion-safe:group-hover:scale-105" />
-          : <span className="type-heading-section text-ink-secondary">{initials}</span>}
-      </div>
-      <div className="mt-2 type-caption-strong text-ink-primary" style={{ WebkitLineClamp: 2, display: '-webkit-box', overflow: 'hidden', WebkitBoxOrient: 'vertical' }}>{p.name}</div>
-      {p.role && <div className="type-body-xsmall text-ink-muted" style={{ WebkitLineClamp: 2, display: '-webkit-box', overflow: 'hidden', WebkitBoxOrient: 'vertical' }}>{p.role}</div>}
-    </Link>
   );
 }
 

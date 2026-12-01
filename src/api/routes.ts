@@ -268,9 +268,9 @@ export function apiRoutes(app: App, requirePasscode: MiddlewareHandler) {
   // Search beyond the catalog (TMDB, as Seerr does). Cards with negative IDs; the page blends them in.
   api.get('/search/tmdb', async (c) => {
     const q = (c.req.query('q') ?? '').trim().slice(0, 100);
-    if (q.length < 2) return c.json({ items: [] });
+    if (q.length < 2) return c.json({ items: [], people: [] });
     try {
-      return c.json({ items: await searchTmdb(db, app.tmdb, q) });
+      return c.json(await searchTmdb(db, app.tmdb, q));
     } catch (err) {
       log.warn('search: TMDB failed', { error: (err as Error).message });
       return c.json({ error: 'Couldn’t reach TMDB. Try again in a moment.' }, 502);

@@ -9,6 +9,8 @@ import { BackButton, SearchInput } from '../components/Layout';
 import type { How, ServiceKey } from '../lib/api';
 import { SERVICE_NAMES } from '../lib/format';
 import { useCompanyNames } from '../components/CompanyPicker';
+import { Carousel } from '../components/Slider';
+import { PersonCard } from '../components/PersonCard';
 
 const HOW_LABEL: Record<How, string> = { sub: 'Subscription', digital: 'Rent or buy', soon: 'Coming soon' };
 
@@ -85,6 +87,8 @@ export function Browse({ kind, title, search = false }: { kind?: Kind; title: st
   const more = search && q && !res.hasNextPage ? extra.data?.items ?? [] : [];
   const starts = (t: string) => t.toLowerCase().startsWith((q ?? '').trim().toLowerCase());
   const shown = [...more.filter((c) => starts(c.title)), ...items, ...more.filter((c) => !starts(c.title))];
+  // People who match (actors, directors…) sit in a row above the titles.
+  const people = search && q ? extra.data?.people ?? [] : [];
   const total = res.data?.pages[0]?.total === undefined ? undefined : res.data.pages[0].total + more.length;
   const noun = kind === 'movie' ? 'movies' : kind === 'series' ? 'series' : 'titles';
   const companyName = useCompanyNames();
@@ -111,7 +115,7 @@ export function Browse({ kind, title, search = false }: { kind?: Kind; title: st
       {collection && <BackButton className="-mb-1 mt-4 lg:hidden" />}
       <div className="flex flex-col justify-between lg:flex-row lg:items-end">
         <PageTitle>{search ? (q ? `Results for “${q}”` : 'Search') : theme ? theme.title : f.theme || f.because || f.list ? '\u00a0' : title}</PageTitle>
-        {search && <div className="mb-4 lg:hidden"><SearchInput placeholder="Movies, series, stand-up…" autoFocus /></div>}
+        {search && <div className="mb-4 lg:hidden"><SearchInput placeholder="Movies, series, people…" autoFocus /></div>}
         {(!search || q) && (
           <div className="lg:mb-4">
             <SortFilterBar sort={sort} withMatch={defaultSort === 'match'} onSort={(s) => update({ sort: s })} filterCount={activeFilterCount(f)} onOpenFilters={() => setFiltersOpen(true)} />
@@ -124,9 +128,17 @@ export function Browse({ kind, title, search = false }: { kind?: Kind; title: st
           {chips.map((c) => <Tag key={c.label} removable onClick={c.clear}>{c.label}</Tag>)}
         </div>
       )}
+      {people.length > 0 && (
+        <div className="mb-6">
+          <Carousel label="People" title={<h2 className="slider-title">People</h2>} snap={false}>
+            {people.map((p) => <PersonCard key={p.id} p={p} />)}
+          </Carousel>
+        </div>
+      )}
+
       {search && !q ? (
         <p className="mb-4 type-caption-default text-ink-muted">Popular on your services</p>
-      ) : total !== undefined && (
+      ) : total !== undefined && !(people.length && total === 0) && (
         <p className="mb-4 type-caption-default text-ink-muted">
           {total.toLocaleString()} {total === 1 ? noun.replace(/s$/, '') : noun}
           {meta.data?.languageRule === 'en' ? ' · English-original only' : ''}
@@ -139,7 +151,7 @@ export function Browse({ kind, title, search = false }: { kind?: Kind; title: st
         <ul className="cards-vertical">{Array.from({ length: 12 }, (_, i) => <li key={i}><TitleCardPlaceholder fill /></li>)}</ul>
       ) : shown.length === 0 ? (
         extra.isPending && search && q ? <ul className="cards-vertical">{Array.from({ length: 6 }, (_, i) => <li key={i}><TitleCardPlaceholder fill /></li>)}</ul>
-          : <Empty>{search ? 'No titles match that search.' : 'No titles match these filters.'}</Empty>
+          : people.length ? null : <Empty>{search ? 'No titles or people match that search.' : 'No titles match these filters.'}</Empty>
       ) : (
         <ul className="cards-vertical">
           {shown.map((card) => <li key={card.id}><TitleCard card={card} fill /></li>)}

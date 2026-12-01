@@ -269,3 +269,6 @@ export interface ListOption { id: number; name: string; userName: string | null;
 export interface PickedListInfo { id: number; name: string; userName: string | null; items: number | null; inCatalog: number; syncedAt: string | null; error: string | null }
 export interface ListsResponse { configured: boolean; picked: PickedListInfo[] }
 export interface ListSearchResponse { results: ListOption[] }
+
+/** A person in search results: tapping opens /person?id=. `role` is what they're known for. */
+export interface PersonResult { id: number; name: string; profilePath: string | null; role: string }

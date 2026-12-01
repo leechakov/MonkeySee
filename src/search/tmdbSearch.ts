@@ -3,7 +3,7 @@
 // type and ID, so they blend into search, open a title page and can be requested.
 import { all, get, type Db } from '../db/db.js';
 import type { TmdbClient } from '../clients/tmdb.js';
-import type { TitleCard, TitleDetail } from '../api/types.js';
+import type { PersonResult, TitleCard, TitleDetail } from '../api/types.js';
 import { seerrState } from '../catalog/queries.js';
 import { inJellyfin } from '../library/jellyfin.js';
 
@@ -19,19 +19,40 @@ export function fromTmdbCardId(id: number): { type: 'movie' | 'tv'; tmdbId: numb
 const names = new Map<number, string>();
 export const tmdbTitleName = (id: number) => names.get(id) ?? null;
 
-type Hit = Awaited<ReturnType<TmdbClient['search']>>[number];
-const cache = new Map<string, { at: number; value: Hit[] }>();
+type Hits = { titles: Awaited<ReturnType<TmdbClient['search']>>; people: Awaited<ReturnType<TmdbClient['searchPeople']>> };
+const cache = new Map<string, { at: number; value: Hits }>();
 const TTL = 10 * 60_000;
 
-export async function searchTmdb(db: Db, tmdb: TmdbClient, query: string, now = Date.now()): Promise<TitleCard[]> {
+const JOB: Record<string, string> = { Acting: 'Actor', Directing: 'Director', Writing: 'Writer', Production: 'Producer', Creator: 'Creator' };
+
+/** People matching a search, in TMDB's order, for the row above title results. */
+export function peopleResults(hits: Hits['people']): PersonResult[] {
+  return hits
+    .filter((p) => p.profilePath || p.popularity >= 1)    // skip nameless stubs
+    .slice(0, 12)
+    .map((p) => ({ id: p.id, name: p.name, profilePath: p.profilePath, role: p.knownFor[0] ?? JOB[p.department ?? ''] ?? p.department ?? '' }));
+}
+
+export async function searchTmdb(db: Db, tmdb: TmdbClient, query: string, now = Date.now()): Promise<{ items: TitleCard[]; people: PersonResult[] }> {
+  const { titles, people } = await searchHits(tmdb, query, now);
+  return { items: titleResults(db, titles, now), people: peopleResults(people) };
+}
+
+async function searchHits(tmdb: TmdbClient, query: string, now: number): Promise<Hits> {
   const key = query.trim().toLowerCase();
   const c = cache.get(key);
   let hits = c && now - c.at < TTL ? c.value : null;
   if (!hits) {
-    hits = await tmdb.search(query);
+    // People are a nice-to-have: if that call fails, titles still come back.
+    const [titles, people] = await Promise.all([tmdb.search(query), tmdb.searchPeople(query).catch(() => [])]);
+    hits = { titles, people };
     cache.set(key, { at: now, value: hits });
     if (cache.size > 200) cache.delete(cache.keys().next().value!);
   }
+  return hits;
+}
+
+function titleResults(db: Db, hits: Hits['titles'], now: number): TitleCard[] {
   if (!hits.length) return [];
   const ids = hits.map((h) => h.id);
   const ph = ids.map(() => '?').join(',');

@@ -27,6 +27,12 @@ tmdb.searchable = [
   { id: 1290002, media_type: 'movie', title: 'The Dream Quarry', release_date: '2026-11-07', poster_path: '/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg', popularity: 18.9, vote_average: 7.1, vote_count: 212 },
   { id: 1290003, media_type: 'tv', name: 'Dreamland Diaries', first_air_date: '2025-04-02', poster_path: '/d5NXSklXo0qyIYkgV94XAgMIckC.jpg', popularity: 9.2, vote_average: 6.8, vote_count: 64 },
 ];
+// People for search: TMDB's real headshot paths would load remotely, so these have none.
+tmdb.people = [
+  { id: 501, name: 'Morgan Reyes', known_for_department: 'Acting', profile_path: null, popularity: 22, known_for: [{ title: 'The Long Field' }] },
+  { id: 502, name: 'Morgan Ellery', known_for_department: 'Acting', profile_path: null, popularity: 9, known_for: [{ name: 'Harbor Lights' }] },
+  { id: 503, name: 'Dana Morganstern', known_for_department: 'Directing', profile_path: null, popularity: 4, known_for: [] },
+];
 // TMDB's own Netflix list for the cross-check: most of Watchmode's titles, plus a few extras.
 {
   const all = new FakeWatchmode().catalog.filter((t) => t.tmdb_id && t.tmdb_type);
@@ -39,6 +45,7 @@ tmdb.searchable = [
 }
 const people: FetchFn = async (input) => {
   const u = new URL(String(input));
+  if (u.pathname.endsWith('/search/person') && tmdb.people.some((p) => String(p.name).toLowerCase().includes((u.searchParams.get('query') ?? '').toLowerCase()))) return tmdb.fetch(input);
   if (u.pathname.endsWith('/search/person')) return new Response(JSON.stringify({ results: [{ id: 501, name: u.searchParams.get('query') }] }), { status: 200 });
   const films = new FakeWatchmode().catalog.filter((t) => t.tmdb_id && t.tmdb_type === 'movie');
   return new Response(JSON.stringify({ id: 501, name: 'Morgan Reyes', known_for_department: 'Acting', profile_path: null,

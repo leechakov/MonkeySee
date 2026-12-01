@@ -5,19 +5,21 @@ import { testConfig } from '../config.js';
 import { get } from '../db/db.js';
 import { FakeSeerr, FakeTmdb, FakeWatchmode, realCatalog } from '../test-support/fakes.js';
 import { resetSeerrSettingsCache } from '../seerr/requests.js';
-import type { TitleCard, TitleDetail } from '../api/types.js';
+import type { PersonResult, TitleCard, TitleDetail } from '../api/types.js';
 import { fromTmdbCardId, tmdbCardId } from './tmdbSearch.js';
 
 let app: App;
 let http: ReturnType<typeof createServer>;
 let seerr: FakeSeerr;
 let inCatalog: { tmdb_id: number; tmdb_type: string };
-const results = async (q: string) => ((await (await http.request(`/api/search/tmdb?q=${encodeURIComponent(q)}`)).json()) as { items: TitleCard[] }).items;
+const search = async (q: string) => (await (await http.request(`/api/search/tmdb?q=${encodeURIComponent(q)}`)).json()) as { items: TitleCard[]; people: PersonResult[] };
+const results = async (q: string) => (await search(q)).items;
+let tmdb: FakeTmdb;
 
 beforeAll(async () => {
   resetSeerrSettingsCache();
   const catalog = realCatalog().filter((t) => t.tmdb_id).filter((_, i) => i % 40 === 0).slice(0, 40);
-  const tmdb = new FakeTmdb();
+  tmdb = new FakeTmdb();
   seerr = new FakeSeerr([]);
   app = createApp(testConfig({ APP_PASSCODE: 'monkey' }), { watchmode: new FakeWatchmode(catalog).fetch, tmdb: tmdb.fetch, seerr: seerr.fetch });
   http = createServer(app, { webDir: null });
@@ -28,6 +30,11 @@ beforeAll(async () => {
     { id: inCatalog.tmdb_id, media_type: inCatalog.tmdb_type, title: 'Dream in the catalog', name: 'Dream in the catalog', poster_path: '/x.jpg', popularity: 50 },
     { id: 777002, media_type: 'movie', title: 'Dream stub', popularity: 0.3 },              // no poster, no interest
     { id: 888, media_type: 'person', name: 'Dream Person' },                                // not a title
+  ];
+  tmdb.people = [
+    { id: 31, name: 'Tom Hanks', known_for_department: 'Acting', profile_path: '/th.jpg', popularity: 60, known_for: [{ title: 'Cast Away' }, { title: 'Big' }] },
+    { id: 32, name: 'Tom Hardy', known_for_department: 'Acting', profile_path: '/thy.jpg', popularity: 40, known_for: [] },
+    { id: 33, name: 'Tom Nobody', known_for_department: 'Crew', profile_path: null, popularity: 0.1, known_for: [] },  // stub
   ];
 });
 afterAll(() => app.close());
@@ -65,5 +72,14 @@ describe('search beyond the catalog (TMDB)', () => {
     expect(((await r.json()) as { message: string }).message).toMatch(/^Requested /);
     expect(seerr.requests.at(-1)).toMatchObject({ mediaType: 'movie', mediaId: 777001 });
     expect((await results('dream'))[0]!.seerr).toBe('requested');
+  });
+
+  it('finds people too, with what they are known for, minus stubs', async () => {
+    const r = await search('tom');
+    expect(r.people).toEqual([
+      { id: 31, name: 'Tom Hanks', profilePath: '/th.jpg', role: 'Cast Away' },
+      { id: 32, name: 'Tom Hardy', profilePath: '/thy.jpg', role: 'Actor' },
+    ]);
+    expect((await search('d')).people).toEqual([]);
   });
 });

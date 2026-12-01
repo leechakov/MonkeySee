@@ -6,7 +6,7 @@ import type {
 
 export type { DownloadsResponse, DownloadItem, RequestItem, CompaniesResponse, CompanyOption, LibraryResponse, LibraryItem, PersonResponse, ReleasesResponse, ReleaseItem, BrowseQuery, BrowseResponse, Genre, HomeResponse, Kind, MetaResponse, RequestResult, SeasonInfo, SeasonsResponse, ThemeSummary, TitleDetail, TopResponse };
 export type { TitleCard, HomeRow, SeerrState, SortKey, How, ServiceKey, ListOption, PickedListInfo, ListsResponse, ListSearchResponse } from '../../../src/api/types';
-import type { ListsResponse as ListsRes, ListSearchResponse as ListSearchRes, TitleCard as Card } from '../../../src/api/types';
+import type { ListsResponse as ListsRes, ListSearchResponse as ListSearchRes, PersonResult, TitleCard as Card } from '../../../src/api/types';
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public code?: string) { super(message); }
@@ -134,7 +134,7 @@ export const useListSearch = (q: string, enabled: boolean) => useQuery({
 /** Search, beyond the catalog: TMDB's matches (as Seerr searches), as ordinary cards. */
 export const useTmdbSearch = (q: string, enabled: boolean) => useQuery({
   queryKey: ['tmdb-search', q.trim().toLowerCase()], enabled: enabled && q.trim().length >= 2, staleTime: 5 * 60_000,
-  queryFn: () => getJson<{ items: Card[] }>(`/api/search/tmdb?q=${encodeURIComponent(q.trim())}`),
+  queryFn: () => getJson<{ items: Card[]; people: PersonResult[] }>(`/api/search/tmdb?q=${encodeURIComponent(q.trim())}`),
 });
 
 /** Library page (Jellyfin), a page at a time. */

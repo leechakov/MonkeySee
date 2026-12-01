@@ -97,6 +97,7 @@ Tables: `titles` (one per Watchmode/TMDB title), `availability` (title × provid
 - `requests.ts` decodes negative IDs, so request and seasons work the same as for catalog titles.
 - Browse blends the results into one list: TMDB titles starting with the query first, then catalog results, then the other TMDB results.
 - Don't label TMDB results differently. Lee asked that search results look like search results.
+- **People.** The same route also returns `people` (`PersonResult[]`) from TMDB's `/search/person`, fetched in parallel; if that call fails, titles still come back. Stubs without a photo or popularity are dropped, and `role` is the first title they're known for, otherwise their job (Actor, Director…). Browse shows them in a People carousel above the titles, using `PersonCard` (the same card as Cast & Crew), which opens `/person?id=`.
 
 ## Web conventions
 

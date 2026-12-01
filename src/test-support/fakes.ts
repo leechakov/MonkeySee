@@ -72,12 +72,18 @@ export class FakeTmdb {
   find = new Map<number, number>();
   /** /search/multi results (TMDB's raw shape), matched by a case-insensitive substring of the title. */
   searchable: Record<string, unknown>[] = [];
+  /** /search/person results (TMDB's raw shape), matched by a case-insensitive substring of the name. */
+  people: Record<string, unknown>[] = [];
   private movie = fixture<Record<string, unknown>>('tmdb/movie-detail.json');
   private tv = fixture<Record<string, unknown>>('tmdb/tv-detail.json');
 
   fetch: FetchFn = async (input) => {
     this.calls += 1;
     const url = new URL(String(input));
+    if (url.pathname.endsWith('/search/person')) {
+      const q = (url.searchParams.get('query') ?? '').toLowerCase();
+      return json(200, { page: 1, results: this.people.filter((r) => String(r.name ?? '').toLowerCase().includes(q)) });
+    }
     if (url.pathname.endsWith('/search/multi')) {
       const q = (url.searchParams.get('query') ?? '').toLowerCase();
       return json(200, { page: 1, results: this.searchable.filter((r) => String(r.title ?? r.name ?? '').toLowerCase().includes(q)) });

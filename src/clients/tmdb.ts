@@ -166,6 +166,7 @@ const DiscoverPage = z.object({
   }).passthrough()),
 });
 
+export interface TmdbPersonHit { id: number; name: string; profilePath: string | null; department: string | null; knownFor: string[]; popularity: number }
 export interface TmdbSearchHit { type: 'movie' | 'tv'; id: number; title: string; date: string | null; posterPath: string | null; overview: string | null; popularity: number; voteAverage: number | null; voteCount: number; language: string | null }
 
 export class TmdbClient {
@@ -200,6 +201,21 @@ export class TmdbClient {
       date: (r.release_date || r.first_air_date) || null, posterPath: r.poster_path ?? null, overview: r.overview ?? null,
       popularity: r.popularity ?? 0, voteAverage: r.vote_average ?? null, voteCount: r.vote_count ?? 0, language: r.original_language ?? null,
     }));
+  }
+
+  /** TMDB's people search (one page, in TMDB's order), with what each is known for. */
+  async searchPeople(query: string): Promise<TmdbPersonHit[]> {
+    const q = new URLSearchParams({ query, include_adult: 'false', language: 'en-US', page: '1' });
+    const d = z.object({ results: z.array(z.object({
+      id: z.number().int(), name: z.string().optional(), profile_path: z.string().nullable().optional(),
+      known_for_department: z.string().nullable().optional(), popularity: z.number().optional(),
+      known_for: z.array(z.object({ title: z.string().optional(), name: z.string().optional() }).passthrough()).optional(),
+    }).passthrough()).default([]) }).parse(
+      await requestJson<unknown>(this.fetchFn, 'tmdb', `${this.base.replace(/\/$/, '')}/search/person?${q}`, { headers: { Authorization: `Bearer ${this.token}` }, retries: 1 }));
+    return d.results.map((r): TmdbPersonHit => ({
+      id: r.id, name: r.name ?? '', profilePath: r.profile_path ?? null, department: r.known_for_department ?? null,
+      knownFor: (r.known_for ?? []).map((k) => k.title ?? k.name ?? '').filter(Boolean), popularity: r.popularity ?? 0,
+    })).filter((p) => p.name);
   }
 
   /** TMDB series ID for a TVDB ID (Sonarr v3 lists only TVDB IDs). */
